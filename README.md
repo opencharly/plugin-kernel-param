@@ -56,7 +56,7 @@ Compose the plugin candy in a box or check bed's `candy:` list:
 - `candy/plugin-kernel-param/charly.yml` — the `plugin-kernel-param:` candy
   entity.
 - `charly.yml` — the root project manifest (`discover: candy`).
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 
 ## Related
 
