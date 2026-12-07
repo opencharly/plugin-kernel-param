@@ -77,3 +77,7 @@ func TestKernelParamVerb_RenderProvisionScript(t *testing.T) {
 		t.Fatalf("act: want a sysctl -w script, got ok=%v %q", ok, script)
 	}
 }
+
+func (c *fakeCC) InvokeProvider(context.Context, string, string, string, []byte, []byte) ([]byte, error) {
+	return nil, nil
+}
