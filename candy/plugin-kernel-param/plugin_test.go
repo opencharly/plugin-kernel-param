@@ -80,4 +80,3 @@ func TestKernelParamVerb_RenderProvisionScript(t *testing.T) {
 		t.Fatalf("act: want a sysctl -w script, got ok=%v %q", ok, script)
 	}
 }
-
