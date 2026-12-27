@@ -1,68 +1,41 @@
 # plugin-kernel-param
 
-The `kernel-param` multi-role state-provision verb for
-[opencharly/charly](https://github.com/opencharly/charly) — read a kernel sysctl
-value (CHECK) and render a `sysctl -w` write (ACT).
-
-The verb is host-coupled on the `sdk/kit` contract (`CheckVerbProvider` +
-`ProvisionActor`), so it is **compiled-in only**.
+The `kernel_param` check verb: whether the kernel of the place the check runs in has a parameter, and its value.
 
 ## What it provides
 
-| Capability | Surface |
-|---|---|
-| `verb:kernel-param` | the declarative `kernel-param:` check step, plus its `do:act` provision path |
+- `verb:kernel_param` — takes the `name` of a parameter, and `present`, which is `true` unless the check
+  writes `false`. The check passes when the kernel has the parameter, or, with `present: false`, when it does
+  not.
+- `value` compares the parameter's value, with a comparison such as `equals`, `ge` or `matches`.
 
-## The verb
+The name is the one `sysctl` takes: a dot stands between its parts, and a slash stands for a dot inside a part,
+as in `net.ipv4.conf.eth0/1.forwarding`. A group such as `net.ipv4` is no parameter.
 
-An authored `kernel-param: <key>` step (scalar sugar) or
-`kernel-param: {kernel-param: …, value: …}` (map form). The
-`kernel-param`-exclusive fields live in the plugin's own `#KernelParamInput`
-(`schema/kernel_param.cue`); the matcher evaluation reuses the shared
-`sdk.MatchAll`.
+The verb needs a shell and `cat` where the check runs, and no `sysctl`. When the value cannot be read, because
+only root may or because the parameter can only be written, the check ends with an error and never with a result.
 
-| Field | Meaning |
-|---|---|
-| `kernel-param` | the sysctl key, dot-separated (the verb discriminator) |
-| `value` | a scalar or matcher list the read value is asserted against |
+A container has the kernel of its host. A check in a container therefore sees the host's value, except for the
+parameters the container has of its own, such as those of its network.
 
-The CHECK reads `/proc/sys/<key-as-slashes>` directly (equivalent to
-`sysctl -n` but needing no `procps-ng`, which minimal images omit). The ACT
-renders `sysctl -w key=value` (the act runs where `procps-ng` is present).
+## Use it
+
+The verb is built into charly, so a check in a candy or a deployment names only the parameter:
 
 ```yaml
-- check: the kernel reports Linux
-  id: kernel-param-ostype
-  kernel-param:
-      kernel-param: kernel.ostype
-      value:
-          - Linux
-  context: [runtime]
+- check: the machine forwards packets
+  kernel_param: {name: net.ipv4.ip_forward, value: {equals: 1}}
+
+- check: enough connections can wait
+  kernel_param: {name: net.core.somaxconn, value: {ge: 4096}}
 ```
 
-## How to use it
+Full reference: https://opencharly.ai/reference/plugin/github-com-opencharly-plugin-kernel-param/plugin-kernel-param/
 
-Compose the plugin candy in a box or check bed's `candy:` list:
+## OpenCharly
 
-```yaml
-- '@github.com/opencharly/plugin-kernel-param/candy/plugin-kernel-param:<tag>'
-```
+**The hive coding tool for you and your agents.**
 
-## Layout
-
-- `candy/plugin-kernel-param/` — the plugin module: `plugin.go`,
-  `schema/kernel_param.cue` (the self-contained `#KernelParamInput`),
-  `params/cue_types_gen.go`, `cmd/serve/main.go`.
-- `candy/plugin-kernel-param/charly.yml` — the `plugin-kernel-param:` candy
-  entity.
-- `charly.yml` — the root project manifest (`discover: candy`).
-- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
-
-## Related
-
-- Owning skill: `/charly-check:check` — the check verb catalog. This candy
-  carries no `skill:` entity of its own; the gap is tracked in
-  [opencharly/opencharly#291](https://github.com/opencharly/opencharly/issues/291).
-- `/charly-internals:plugin` — the plugin/provider model, including the
-  multi-role (check + act) provider.
-- [`opencharly/charly`](https://github.com/opencharly/charly) — the charly CLI.
+- Documentation: https://opencharly.ai
+- Development happens in the [opencharly/opencharly](https://github.com/opencharly/opencharly) umbrella: its README is the development setup, its `AGENTS.md` is the rulebook.
+- Issues: file them in this repository, through the org issue form.
