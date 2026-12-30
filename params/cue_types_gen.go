@@ -13,5 +13,5 @@ type KernelParamCheck struct {
 
 	Name spec.Text `yaml:"name,omitempty" json:"name"`
 
-	Value spec.Matcher `yaml:"value,omitempty" json:"value,omitempty"`
+	Value spec.Matcher `yaml:"value,omitempty" json:"value,omitempty,omitzero"`
 }
